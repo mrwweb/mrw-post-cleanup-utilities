@@ -124,6 +124,15 @@ const CleanupUtilitiesSidebar = () => {
 			</SidebarPanelSection>
 
 			<SidebarPanelSection
+				name="mrw-no-heading-bold"
+				title={__("Strip Bold from Headings", 'mrw-post-cleanup-utilities')}
+				icon={textColor}
+				description={__("Remove all bold from headings. (May make your headings bolder!)", 'mrw-post-cleanup-utilities')}
+			>
+				<StripBoldFromHeadings level={resetHeadingsLevel} />
+			</SidebarPanelSection>
+
+			<SidebarPanelSection
 				name="mrw-formatting"
 				title={ __( 'Text Formatting', 'mrw-post-cleanup-utilities' ) }
 				icon={ pencil }
