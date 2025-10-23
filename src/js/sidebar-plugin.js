@@ -5,10 +5,10 @@
  */
 
 /* WordPress dependencies */
-import { __ } from '@wordpress/i18n';
-import { PluginSidebar } from '@wordpress/editor';
-import { useState } from '@wordpress/element';
-import { Icon, PanelRow, SelectControl } from '@wordpress/components';
+import { __ } from "@wordpress/i18n";
+import { PluginSidebar } from "@wordpress/editor";
+import { useState } from "@wordpress/element";
+import { SelectControl, TabPanel } from "@wordpress/components";
 
 /* Internal dependencies */
 import SidebarPanelSection from './components/sidebar-panel-section';
@@ -53,139 +53,120 @@ const CleanupUtilitiesSidebar = () => {
 			) }
 			icon={ tool }
 		>
-			<SidebarPanelSection
-				name="mrw-headings"
-				title={ __( 'Headings', 'mrw-post-cleanup-utilities' ) }
-				icon={ heading }
-			>
-				<PanelRow>
-					<FixFakeHeadingsButton
-						level={ fakeHeadingsLevel }
-						aria-describedby="mrw-fix-fake-headings-help"
-					/>
-					<SelectControl
-						label={ __(
-							'Heading Level',
-							'mrw-post-cleanup-utilities'
-						) }
-						value={ fakeHeadingsLevel }
-						options={ headingLevels }
-						onChange={ ( value ) =>
-							setFakeHeadingsLevel( parseInt( value ) )
+			<TabPanel
+				className="mrw-cleanup-utilities-tabs"
+				tabs={[
+					{
+						name: "headings",
+						title: __("Headings", 'mrw-post-cleanup-utilities'),
+						icon: heading,
+					},
+					{
+						name: "text-cleanup",
+						title: __("Text Cleanup", 'mrw-post-cleanup-utilities'),
+						icon: formatCapitalize,
+					},
+			]}>
+				{
+					(tab) => {
+						if ( tab.name === "headings" ) {
+							return <>
+								<SidebarPanelSection
+									name="mrw-fix-headings"
+									title={__("Fix Fake Headings", 'mrw-post-cleanup-utilities')}
+									icon={heading}
+									description={__("Turns Paragraphs blocks containing only bold text into Heading blocks of the selected level.", 'mrw-post-cleanup-utilities')}
+								>
+									<SelectControl
+										label={__("Heading Level", 'mrw-post-cleanup-utilities')}
+										value={fakeHeadingsLevel}
+										options={headingLevels}
+										onChange={(value) => setFakeHeadingsLevel(parseInt(value))}
+										__next40pxDefaultSize
+										__nextHasNoMarginBottom
+									/>
+									<FixFakeHeadingsButton level={fakeHeadingsLevel} />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-reset-headings"
+									title={__("Reset Heading Levels", 'mrw-post-cleanup-utilities')}
+									icon={reset}
+									description={__("Change all heading blocks to the selected level.", 'mrw-post-cleanup-utilities')}
+								>
+									<SelectControl
+										label={__("Heading Level", 'mrw-post-cleanup-utilities')}
+										value={resetHeadingsLevel}
+										options={headingLevels}
+										onChange={(value) => setResetHeadingsLevel(parseInt(value))}
+										__next40pxDefaultSize
+										__nextHasNoMarginBottom
+									/>
+									<ResetHeadingLevelsButton level={resetHeadingsLevel} />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-no-heading-bold"
+									title={__("Strip Bold from Headings", 'mrw-post-cleanup-utilities')}
+									icon={textColor}
+									description={__("Remove all bold from headings. (May make your headings bolder!)", 'mrw-post-cleanup-utilities')}
+								>
+									<StripBoldFromHeadings level={resetHeadingsLevel} />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-promote-headings"
+									title={__("Promote Heading Levels", 'mrw-post-cleanup-utilities')}
+									icon={levelUp}
+									description={__("Move every heading up the hierarchy by one level (e.g. H3 becomes H2). Change is capped at H2.", 'mrw-post-cleanup-utilities')}
+									>
+									<PromoteHeadingLevelsButton />
+								</SidebarPanelSection>
+							</>;
+						} else {
+							return <>
+								<SidebarPanelSection
+									name="mrw-strip-underlines"
+									title={__("Strip Underlines", 'mrw-post-cleanup-utilities')}
+									icon={formatUnderline}
+									description={__("Remove all underlines created by either the <u> element or inline styles.", 'mrw-post-cleanup-utilities')}
+									>
+									<StripUnderlinesButton />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-remove-linebreaks"
+									title={__("Remove Linebreaks", 'mrw-post-cleanup-utilities')}
+									icon={keyboardReturn}
+									description={__("Remove all linebreaks within paragraphs, headings, etc.", 'mrw-post-cleanup-utilities')}
+									>
+									<RemoveLinebreaksButton />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-remove-nbsps"
+									title={__("Remove Non-breaking Spaces", 'mrw-post-cleanup-utilities')}
+									icon={homeButton}
+									description={__("Remove the &nbsp; character that can result in double-spaces or undesired text wrapping.", 'mrw-post-cleanup-utilities')}
+									>
+									<RemoveNBSPsButton />
+								</SidebarPanelSection>
+
+								<SidebarPanelSection
+									name="mrw-transform-casing"
+									title={__("Capitalization", 'mrw-post-cleanup-utilities')}
+									icon={formatCapitalize}
+									description={__("Convert selected block(s) to \"Sentence case\" or \"Title Case\". If you need ALL CAPS, use CSS or the Letter Case setting.", 'mrw-post-cleanup-utilities')}
+									>
+									<TitleCaseButton />
+									<SentenceCaseButton />
+								</SidebarPanelSection>
+							</>;
 						}
-						hideLabelFromVision={ true }
-					/>
-				</PanelRow>
-				<p className="mrw-help-text" id="mrw-fix-fake-headings-help">
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Turns Paragraphs blocks containing only bold text into Heading blocks of the selected level.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
+				}
+			}
+		</TabPanel>
 
-				<PanelRow>
-					<ResetHeadingLevelsButton
-						level={ resetHeadingsLevel }
-						aria-describedby="mrw-reset-headings-help"
-					/>
-					<SelectControl
-						label={ __(
-							'Heading Level',
-							'mrw-post-cleanup-utilities'
-						) }
-						value={ resetHeadingsLevel }
-						options={ headingLevels }
-						onChange={ ( value ) =>
-							setResetHeadingsLevel( parseInt( value ) )
-						}
-						hideLabelFromVision={ true }
-					/>
-				</PanelRow>
-
-				<p className="mrw-help-text" id="mrw-reset-headings-help">
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Change all heading blocks to the selected level.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
-
-				<PromoteHeadingLevelsButton aria-describedby="mrw-promote-headings-help" />
-				<p className="mrw-help-text" id="mrw-promote-headings-help">
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Move every heading up the hierarchy by one level (e.g. H3 becomes H2). Change is capped at H2.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
-
-				<StripBoldFromHeadingsButton />
-			</SidebarPanelSection>
-
-			<SidebarPanelSection
-				name="mrw-no-heading-bold"
-				title={__("Strip Bold from Headings", 'mrw-post-cleanup-utilities')}
-				icon={textColor}
-				description={__("Remove all bold from headings. (May make your headings bolder!)", 'mrw-post-cleanup-utilities')}
-			>
-				<StripBoldFromHeadings level={resetHeadingsLevel} />
-			</SidebarPanelSection>
-
-			<SidebarPanelSection
-				name="mrw-formatting"
-				title={ __( 'Text Formatting', 'mrw-post-cleanup-utilities' ) }
-				icon={ pencil }
-			>
-				<ConsolidateFormattingTagsButton aria-describedby="mrw-conslidate-formatting-help" />
-				<p
-					className="mrw-help-text"
-					id="mrw-conslidate-formatting-help"
-				>
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Merges consecutive bold, italic, and underline tags.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
-				<StripUnderlinesButton />
-				<TitleCaseButton />
-				<SentenceCaseButton />
-			</SidebarPanelSection>
-
-			<SidebarPanelSection
-				name="mrw-whitespace"
-				title={ __( 'Whitespace', 'mrw-post-cleanup-utilities' ) }
-				icon={ fullscreen }
-			>
-				<NoDoubleSpaceButton />
-				<RemoveNBSPsButton />
-				<RemoveLinebreaksButton />
-				<DeleteEmptyTextBlocksButton aria-describedby="mrw-empty-text-blocks-help" />
-				<p className="mrw-help-text" id="mrw-empty-text-blocks-help">
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Deletes Paragraphs and Headings that are empty or only contain whitespace.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
-			</SidebarPanelSection>
-
-			<SidebarPanelSection
-				name="mrw-links"
-				title={ __( 'Links', 'mrw-post-cleanup-utilities' ) }
-				icon={ link }
-			>
-				<RemoveEmptyLinksButton />
-				<RemoveTargetBlankButton aria-describedby="mrw-remove-target-blank-help" />
-				<p className="mrw-help-text" id="mrw-remove-target-blank-help">
-					<Icon icon={ info } size="18" />{ ' ' }
-					{ __(
-						'Removes all target="_blank" attributes from links.',
-						'mrw-post-cleanup-utilities'
-					) }
-				</p>
-			</SidebarPanelSection>
 		</PluginSidebar>
 	);
 };
