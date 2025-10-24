@@ -8,11 +8,11 @@
 import { __ } from "@wordpress/i18n";
 import { PluginSidebar } from "@wordpress/editor";
 import { TabPanel } from "@wordpress/components";
+import { formatCapitalize, heading, tool } from "@wordpress/icons";
 
 /* Internal dependencies */
-import HeadingUtilities from "./sections/heading-utilities";
-import TextUtilities from "./sections/text-utilities";
-import { formatCapitalize, heading, tool } from "@wordpress/icons";
+import HeadingUtilities from "./sidebar-tabs/heading-utilities";
+import TextUtilities from "./sidebar-tabs/text-utilities";
 
 const CleanupUtilitiesSidebar = () => {
 	return (

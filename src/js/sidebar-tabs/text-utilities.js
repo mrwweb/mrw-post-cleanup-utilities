@@ -8,6 +8,7 @@ import RemoveLinebreaksButton from "../buttons/remove-linebreaks";
 import RemoveNBSPsButton from "../buttons/remove-nbsp";
 import TitleCaseButton from "../buttons/convert-title-case";
 import SentenceCaseButton from "../buttons/convert-sentence-case";
+import DeleteEmptyParagraphsHeadings from "../buttons/delete-empty-headings-paragraphs";
 
 /**
 * The buttons that clean up text
@@ -27,21 +28,13 @@ export default function TextUtilities() {
 			</SidebarPanelSection>
 
 			<SidebarPanelSection
-				name="mrw-remove-linebreaks"
-				title={__("Remove Linebreaks", 'mrw-post-cleanup-utilities')}
-				icon={keyboardReturn}
-				description={__("Remove all linebreaks within paragraphs, headings, etc.", 'mrw-post-cleanup-utilities')}
+				name="white-space-cleanup"
+				title={__("Whitespace Cleanup", 'mrw-post-cleanup-utilities')}
+				icon={homeButton}
 				>
 				<RemoveLinebreaksButton />
-			</SidebarPanelSection>
-
-			<SidebarPanelSection
-				name="mrw-remove-nbsps"
-				title={__("Remove Non-breaking Spaces", 'mrw-post-cleanup-utilities')}
-				icon={homeButton}
-				description={__("Remove the &nbsp; character that can result in double-spaces or undesired text wrapping.", 'mrw-post-cleanup-utilities')}
-				>
 				<RemoveNBSPsButton />
+				<DeleteEmptyParagraphsHeadings />
 			</SidebarPanelSection>
 
 			<SidebarPanelSection
