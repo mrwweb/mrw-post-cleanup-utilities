@@ -7,27 +7,26 @@ import { PanelBody } from '@wordpress/components';
  * @return
  */
 export default function SidebarPanelSection( props ) {
-	const { name, title, icon, description, children } = props;
-	return (
-		<PanelBody
-			name={ name }
-			title={ title }
-			className={ name }
-			icon={ icon }
-			initialOpen={ false }
-		>
-			<div
-				style={ {
-					marginBlockStart: '12px',
-					display: 'flex',
-					gap: '12px',
-					flexDirection: 'column',
-				} }
-			>
-				{ description && <p>{ description }</p> }
+    const { name, title, icon, description, children } = props;
+    return (
+        <PanelBody
+            name={name}
+            title={title}
+            className={name}
+            icon={icon}
+            initialOpen={true}
+        >
+            <div
+                style={{
+                    display: "flex",
+                    gap: "12px",
+                    flexDirection: "column",
+                }}
+            >
+                {children}
 
-				{ children }
-			</div>
-		</PanelBody>
-	);
+                <p>{description}</p>
+            </div>
+        </PanelBody>
+    );
 }
