@@ -1,6 +1,7 @@
-import { useSelect, useDispatch } from '@wordpress/data';
-import { store as blockEditorStore } from '@wordpress/block-editor';
-import { Button } from '@wordpress/components';
+import { useSelect, useDispatch, useRegistry } from "@wordpress/data";
+import { store as blockEditorStore } from "@wordpress/block-editor";
+import { Button } from "@wordpress/components";
+import withPatternsUnlocked from "../utilities/with-patterns-unlocked";
 
 /**
  * The <MultiBlockTransformButton /> component creates a button that, when clicked, will recursively test all blocks against a criteria function and transform them via a transform function if they meet the criteria.
@@ -17,6 +18,7 @@ export default function MultiBlockTransformButton( props ) {
 	See: https://react.dev/warnings/invalid-hook-call-warning#breaking-rules-of-hooks
 	and See: https://developer.wordpress.org/news/2024/03/28/how-to-work-effectively-with-the-useselect-hook/#but-call-them-outside-when-you-re-in-an-event-handler
     */
+    const registry = useRegistry();
 	const { replaceBlock, removeBlock } = useDispatch( blockEditorStore );
 	const { getBlocks } = useSelect( blockEditorStore );
 
@@ -31,7 +33,7 @@ export default function MultiBlockTransformButton( props ) {
         if ( blockTest(block) ) {
             const newBlock = blockTransform(block);
             // allows function to return false when taking a non-replacement action (e.g. removeBlock())
-            if( block ) {
+            if( newBlock ) {
                 replaceBlock(block.clientId, newBlock);
             }
         } else if (block?.innerBlocks?.length) {
@@ -39,20 +41,19 @@ export default function MultiBlockTransformButton( props ) {
         }
     }
 
-	return (
-		<Button
-			text={ label }
-			icon={ icon }
-			isDestructive={ true }
-			onClick={ () => {
-				getBlocks().forEach( ( block ) =>
-					recurseAndTransform( block )
-				);
-			} }
-			variant="secondary"
-			__nextHasNoMarginBottom
-			__next40pxDefaultSize
-			{ ...props }
-		/>
-	);
+    return (
+        <Button
+            text={label}
+            icon={icon}
+            isDestructive={true}
+            onClick={() => {
+                // unlock content-only patterns for the whole batch so their blocks can be replaced
+                withPatternsUnlocked(registry, () => {
+                    getBlocks().forEach((block) => recurseAndTransform(block));
+                });
+            }}
+            __nextHasNoMarginBottom={true}
+            variant="secondary"
+            />
+    );
 }
