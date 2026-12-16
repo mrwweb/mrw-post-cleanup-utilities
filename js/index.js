@@ -696,8 +696,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _wordpress_block_editor__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_block_editor__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _utilities_with_patterns_unlocked__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utilities/with-patterns-unlocked */ "./src/js/utilities/with-patterns-unlocked.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__);
+
 
 
 
@@ -750,12 +752,15 @@ function MultiBlockTransformButton(props) {
       block.innerBlocks.forEach(block => recurseAndTransform(block));
     }
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
     text: label,
     icon: icon,
     isDestructive: true,
     onClick: () => {
-      getBlocks().forEach(block => recurseAndTransform(block));
+      // unlock content-only patterns for the whole batch so their blocks can be replaced
+      (0,_utilities_with_patterns_unlocked__WEBPACK_IMPORTED_MODULE_3__["default"])(registry, () => {
+        getBlocks().forEach(block => recurseAndTransform(block));
+      });
     },
     variant: "secondary",
     __nextHasNoMarginBottom: true,
@@ -782,8 +787,10 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _wordpress_block_editor__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(_wordpress_block_editor__WEBPACK_IMPORTED_MODULE_1__);
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
 /* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
-/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__);
+/* harmony import */ var _utilities_with_patterns_unlocked__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../utilities/with-patterns-unlocked */ "./src/js/utilities/with-patterns-unlocked.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__);
+
 
 
 
@@ -804,6 +811,7 @@ function SelectedBlocksTransformButton(props) {
     label,
     icon
   } = props;
+  const registry = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_0__.useRegistry)();
   const {
     replaceBlock
   } = (0,_wordpress_data__WEBPACK_IMPORTED_MODULE_0__.useDispatch)(_wordpress_block_editor__WEBPACK_IMPORTED_MODULE_1__.store);
@@ -822,18 +830,24 @@ function SelectedBlocksTransformButton(props) {
   function recurseAndTransform(block) {
     if (blockTest(block)) {
       const newBlock = blockTransform(block);
-      replaceBlock(block.clientId, newBlock);
+      // allows function to return false when taking a non-replacement action (e.g. removeBlock())
+      if (newBlock) {
+        replaceBlock(block.clientId, newBlock);
+      }
     } else if (block?.innerBlocks?.length) {
       block.innerBlocks.forEach(block => recurseAndTransform(block));
     }
   }
-  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.Button, {
     text: label,
     icon: icon,
     isDestructive: true,
     onClick: () => {
       const blocks = getBlocksByClientId(getSelectedBlockClientIds());
-      blocks.forEach(block => recurseAndTransform(block, blockTransform, () => blocks.content));
+      // unlock content-only patterns for the whole batch so their blocks can be replaced
+      (0,_utilities_with_patterns_unlocked__WEBPACK_IMPORTED_MODULE_3__["default"])(registry, () => {
+        blocks.forEach(block => recurseAndTransform(block));
+      });
     },
     variant: "secondary",
     __nextHasNoMarginBottom: true,
@@ -889,7 +903,7 @@ function SidebarPanelSection(props) {
       },
       children: [description && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_1__.jsx)("p", {
         children: description
-      }), children]
+      })]
     })
   });
 }
@@ -968,8 +982,80 @@ __webpack_require__.r(__webpack_exports__);
 
 
 const CleanupUtilitiesSidebar = () => {
-  const [fakeHeadingsLevel, setFakeHeadingsLevel] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(2);
-  const [resetHeadingsLevel, setResetHeadingsLevel] = (0,_wordpress_element__WEBPACK_IMPORTED_MODULE_2__.useState)(2);
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_wordpress_editor__WEBPACK_IMPORTED_MODULE_1__.PluginSidebar, {
+    name: "mrw-post-cleanup-utilities",
+    title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Post Cleanup Utilities", 'mrw-post-cleanup-utilities'),
+    icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_5__["default"],
+    children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_wordpress_components__WEBPACK_IMPORTED_MODULE_2__.TabPanel, {
+      className: "mrw-cleanup-utilities-tabs",
+      tabs: [{
+        name: "headings",
+        title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Headings", 'mrw-post-cleanup-utilities'),
+        icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_4__["default"]
+      }, {
+        name: "text-cleanup",
+        title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Text Cleanup", 'mrw-post-cleanup-utilities'),
+        icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_3__["default"]
+      }],
+      children: tab => {
+        if (tab.name === 'headings') {
+          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_sidebar_tabs_heading_utilities__WEBPACK_IMPORTED_MODULE_6__["default"], {});
+        }
+        if (tab.name === 'text-cleanup') {
+          return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_8__.jsx)(_sidebar_tabs_text_utilities__WEBPACK_IMPORTED_MODULE_7__["default"], {});
+        }
+      }
+    })
+  });
+};
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CleanupUtilitiesSidebar);
+
+/***/ }),
+
+/***/ "./src/js/sidebar-tabs/heading-utilities.js":
+/*!**************************************************!*\
+  !*** ./src/js/sidebar-tabs/heading-utilities.js ***!
+  \**************************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ HeadingUtilities)
+/* harmony export */ });
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/heading.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/level-up.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/reset.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/text-color.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_5___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_5__);
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @wordpress/components */ "@wordpress/components");
+/* harmony import */ var _wordpress_components__WEBPACK_IMPORTED_MODULE_6___default = /*#__PURE__*/__webpack_require__.n(_wordpress_components__WEBPACK_IMPORTED_MODULE_6__);
+/* harmony import */ var _components_sidebar_panel_section__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../components/sidebar-panel-section */ "./src/js/components/sidebar-panel-section.js");
+/* harmony import */ var _buttons_fix_fake_headings__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../buttons/fix-fake-headings */ "./src/js/buttons/fix-fake-headings.js");
+/* harmony import */ var _buttons_reset_heading_levels__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../buttons/reset-heading-levels */ "./src/js/buttons/reset-heading-levels.js");
+/* harmony import */ var _buttons_promote_heading_levels__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../buttons/promote-heading-levels */ "./src/js/buttons/promote-heading-levels.js");
+/* harmony import */ var _buttons_strip_bold_from_headings__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../buttons/strip-bold-from-headings */ "./src/js/buttons/strip-bold-from-headings.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__);
+
+
+
+
+
+
+
+
+
+
+/**
+* The buttons to adjust headings
+* 
+* @returns 
+*/
+
+function HeadingUtilities() {
   const headingLevels = [{
     label: '2',
     value: 2
@@ -1078,8 +1164,75 @@ const CleanupUtilitiesSidebar = () => {
       })]
     })]
   });
-};
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (CleanupUtilitiesSidebar);
+}
+
+/***/ }),
+
+/***/ "./src/js/sidebar-tabs/text-utilities.js":
+/*!***********************************************!*\
+  !*** ./src/js/sidebar-tabs/text-utilities.js ***!
+  \***********************************************/
+/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
+
+__webpack_require__.r(__webpack_exports__);
+/* harmony export */ __webpack_require__.d(__webpack_exports__, {
+/* harmony export */   "default": () => (/* binding */ TextUtilities)
+/* harmony export */ });
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @wordpress/i18n */ "@wordpress/i18n");
+/* harmony import */ var _wordpress_i18n__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/format-capitalize.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/format-underline.js");
+/* harmony import */ var _wordpress_icons__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @wordpress/icons */ "./node_modules/@wordpress/icons/build-module/library/home-button.js");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @wordpress/element */ "@wordpress/element");
+/* harmony import */ var _wordpress_element__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__);
+/* harmony import */ var _components_sidebar_panel_section__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../components/sidebar-panel-section */ "./src/js/components/sidebar-panel-section.js");
+/* harmony import */ var _buttons_strip_underlines__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../buttons/strip-underlines */ "./src/js/buttons/strip-underlines.js");
+/* harmony import */ var _buttons_remove_linebreaks__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../buttons/remove-linebreaks */ "./src/js/buttons/remove-linebreaks.js");
+/* harmony import */ var _buttons_remove_nbsp__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../buttons/remove-nbsp */ "./src/js/buttons/remove-nbsp.js");
+/* harmony import */ var _buttons_convert_title_case__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../buttons/convert-title-case */ "./src/js/buttons/convert-title-case.js");
+/* harmony import */ var _buttons_convert_sentence_case__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../buttons/convert-sentence-case */ "./src/js/buttons/convert-sentence-case.js");
+/* harmony import */ var _buttons_delete_empty_headings_paragraphs__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ../buttons/delete-empty-headings-paragraphs */ "./src/js/buttons/delete-empty-headings-paragraphs.js");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! react/jsx-runtime */ "react/jsx-runtime");
+/* harmony import */ var react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12___default = /*#__PURE__*/__webpack_require__.n(react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__);
+
+
+
+
+
+
+
+
+
+
+
+/**
+* The buttons that clean up text
+* 
+* @returns 
+*/
+
+function TextUtilities() {
+  return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)(_wordpress_element__WEBPACK_IMPORTED_MODULE_4__.Fragment, {
+    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_components_sidebar_panel_section__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      name: "mrw-strip-underlines",
+      title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Strip Underlines", 'mrw-post-cleanup-utilities'),
+      icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_2__["default"],
+      description: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Remove all underlines created by either the <u> element or inline styles.", 'mrw-post-cleanup-utilities'),
+      children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_strip_underlines__WEBPACK_IMPORTED_MODULE_6__["default"], {})
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)(_components_sidebar_panel_section__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      name: "white-space-cleanup",
+      title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Whitespace Cleanup", 'mrw-post-cleanup-utilities'),
+      icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_3__["default"],
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_remove_linebreaks__WEBPACK_IMPORTED_MODULE_7__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_remove_nbsp__WEBPACK_IMPORTED_MODULE_8__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_delete_empty_headings_paragraphs__WEBPACK_IMPORTED_MODULE_11__["default"], {})]
+    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsxs)(_components_sidebar_panel_section__WEBPACK_IMPORTED_MODULE_5__["default"], {
+      name: "mrw-transform-casing",
+      title: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Capitalization", 'mrw-post-cleanup-utilities'),
+      icon: _wordpress_icons__WEBPACK_IMPORTED_MODULE_1__["default"],
+      description: (0,_wordpress_i18n__WEBPACK_IMPORTED_MODULE_0__.__)("Convert selected block(s) to \"Sentence case\" or \"Title Case\". If you need ALL CAPS, use CSS or the Letter Case setting.", 'mrw-post-cleanup-utilities'),
+      children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_convert_title_case__WEBPACK_IMPORTED_MODULE_9__["default"], {}), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_12__.jsx)(_buttons_convert_sentence_case__WEBPACK_IMPORTED_MODULE_10__["default"], {})]
+    })]
+  });
+}
 
 /***/ },
 

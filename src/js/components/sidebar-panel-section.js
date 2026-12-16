@@ -14,7 +14,7 @@ export default function SidebarPanelSection( props ) {
             title={title}
             className={name}
             icon={icon}
-            initialOpen={true}
+            initialOpen={false}
         >
             <div
                 style={{
